@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>授权回调 — ZhipMuseCare</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #f4f6f8;
+    color: #1f2937;
+    display: flex;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    max-width: 560px;
+    width: 100%;
+    padding: 32px 28px;
+    text-align: center;
+  }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { font-size: 15px; line-height: 1.7; color: #4b5563; margin: 8px 0; }
+  .code-box {
+    margin: 20px 0 8px;
+    padding: 16px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    word-break: break-all;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 15px;
+    color: #166534;
+    text-align: left;
+  }
+  .state-line { font-size: 13px; color: #9ca3af; }
+  button {
+    margin-top: 16px;
+    padding: 10px 22px;
+    font-size: 15px;
+    border: none;
+    border-radius: 999px;
+    background: #111827;
+    color: #fff;
+    cursor: pointer;
+  }
+  button:active { opacity: 0.8; }
+  .error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+  .hint { font-size: 13px; color: #9ca3af; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="title">授权已完成</h1>
+  <p id="desc">请把下面的授权码发给 Muse，Muse 会用它完成最后一步授权。这个页面不会把授权码发送到任何地方。</p>
+  <div class="code-box" id="codeBox">正在读取授权码…</div>
+  <p class="state-line" id="stateLine"></p>
+  <button id="copyBtn" type="button">复制授权码</button>
+  <p class="hint">授权码只能使用一次，请尽快发给 Muse。</p>
+</div>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get('code');
+  var state = params.get('state');
+  var error = params.get('error');
+  var title = document.getElementById('title');
+  var desc = document.getElementById('desc');
+  var codeBox = document.getElementById('codeBox');
+  var stateLine = document.getElementById('stateLine');
+  var copyBtn = document.getElementById('copyBtn');
+
+  if (error) {
+    title.textContent = '授权未完成';
+    desc.textContent = '特斯拉返回了错误：' + error + '。请回到 Muse，重新发起授权。';
+    codeBox.textContent = '未收到授权码';
+    codeBox.classList.add('error');
+    copyBtn.style.display = 'none';
+    return;
+  }
+
+  if (!code) {
+    title.textContent = '没有收到授权码';
+    desc.textContent = '这个页面没有在地址里找到授权码。请确认你是从特斯拉授权页跳转过来的，或回到 Muse 重新发起授权。';
+    codeBox.textContent = '未收到授权码';
+    codeBox.classList.add('error');
+    copyBtn.style.display = 'none';
+    return;
+  }
+
+  codeBox.textContent = code;
+  if (state) {
+    stateLine.textContent = 'state：' + state;
+  }
+
+  copyBtn.addEventListener('click', function () {
+    var done = function () { copyBtn.textContent = '已复制'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, function () { copyBtn.textContent = '复制失败，请手动长按复制'; });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { copyBtn.textContent = '复制失败，请手动长按复制'; }
+      document.body.removeChild(ta);
+    }
+  });
+})();
+</script>
+</body>
+</html>
