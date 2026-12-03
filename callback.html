@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesla 授权回调</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#222}code{word-break:break-all;background:#f4f4f4;padding:12px;display:block;border-radius:8px}button{margin-top:12px;padding:10px 18px;font-size:16px;border-radius:8px;border:0;background:#111;color:#fff;cursor:pointer}</style>
+</head>
+<body>
+<h1>Tesla 授权回调</h1>
+<p>授权已完成。请把下面显示的授权码发给你的 AI 助手（授权码一次有效，请尽快发送，不要转发给其他人）。</p>
+<p>Authorization code:</p>
+<code id="code">未找到 code 参数</code>
+<button onclick="navigator.clipboard.writeText(document.getElementById(&#39;code&#39;).textContent)">复制授权码</button>
+<p id="state"></p>
+<script>
+const q = new URLSearchParams(location.search);
+const code = q.get(&#39;code&#39;);
+if (code) document.getElementById(&#39;code&#39;).textContent = code;
+const state = q.get(&#39;state&#39;);
+if (state) document.getElementById(&#39;state&#39;).textContent = &#39;state: &#39; + state;
+const err = q.get(&#39;error&#39;);
+if (err) document.getElementById(&#39;code&#39;).textContent = &#39;授权失败：&#39; + err + &#39;（&#39; + (q.get(&#39;error_description&#39;) || &#39;&#39;) + &#39;）&#39;;
+</script>
+</body>
+</html>
